@@ -1,0 +1,52 @@
+[ 'K5k.fsO59BONZUDWZwBN12i9GUNl7NmM0hTMHhP.POpNrA0aqUD7tV4fJTK5NsSfhrYF.W54FVxTnDLc41mxI9gnu1qkOelUePEVUFKpu0r8XQM6S0xEOvwVacj6MTpSvcaoCG7Fxp6vhsZ2QFheT1BIWiQixwhAdTuGuPoBqX.' 
+  '~server.*' 
+  {} 
+  NOW -1000 
+] FETCH
+'toutes_les_series' STORE
+
+$toutes_les_series
+<%
+  DROP
+  'gts' STORE
+  
+  // Dynamic typing check to naturally ignore calculations for Strings/Booleans
+  $gts VALUES 0 GET TYPEOF 'type' STORE
+  
+  $type 'DOUBLE' == $type 'LONG' == ||
+  <%
+      // Mathematical functions exclusively for numeric server hardware metrics 
+      [ $gts mapper.mean MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'mean' STORE
+      [ $gts mapper.median MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'median' STORE
+      [ $gts 25.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q1' STORE
+      [ $gts 75.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q3' STORE
+      [ $gts 99.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'p99' STORE
+      
+      {
+          'Serveur Metric' $gts NAME
+          'Type de Data'   $type
+          'Moyenne'        $mean
+          'Médiane'        $median
+          '1er Quartile'   $q1
+          '3ème Quartile'  $q3
+          '99e Percentile' $p99
+      }
+  %>
+  <%
+      // Safe fallback reporting for Boolean, Strings & Spatial metrics 
+      {
+          'Serveur Metric' $gts NAME
+          'Type de Data'   $type
+          'Info'           'Statistiques indisponibles (Consulter Onglet DataViz pour lire la String/Loc)'
+      }
+  %>
+  IFTE
+%>
+LMAP
+'statistiques_serveur' STORE
+
+// Print computed stats array
+$statistiques_serveur
+
+// Output all series enabling interactive Dataviz
+$toutes_les_series
