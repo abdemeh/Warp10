@@ -59,4 +59,9 @@ python main.py
 
 - **Tableau de Bord / Graphes (DataViz)**
   ![DataViz](screenshots/dataviz.png)
-  ![Geo Map](screenshots/map.png)
+
+- **Carte Europe - Region EU (3 datacenters)**
+  ![Map Europe](screenshots/map_europe.png)
+
+- **Carte Paris - Datacenter Paris-1 (ingenieur localisation GPS)**
+  ![Map Paris](screenshots/map_paris.png)
