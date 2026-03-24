@@ -12,19 +12,21 @@ graph TD
     A[Region: EU] --> B[Datacenter: Paris-1]
     A --> C[Datacenter: Frankfurt-1]
     A --> D[Datacenter: Madrid-1]
-    
-    B --> E[Rack: Web-Rack-01]
-    C --> E
-    D --> E
 
-    E --> F[Server: Node-A]
+    B --> E[Rack: Rack-FR-01]
+    C --> F[Rack: Rack-DE-01]
+    D --> G[Rack: Rack-ES-01]
 
-    F --> H("server.cpu.load (Numerique Double)")
-    F --> I("server.ram.usage (Numerique LongMB)")
-    F --> J("server.network.latency (Numerique Double ms)")
-    F --> K("server.status (Booleen T/F)")
-    F --> L("server.cooling.mode (Textuel String)")
-    F --> M("server.engineer.location (Coordonnees GPS Lat/Lon)")
+    E --> H[Server: Node-FR-A]
+    F --> I[Server: Node-DE-A]
+    G --> J[Server: Node-ES-A]
+
+    H --> K("server.cpu.load (Double)")
+    H --> L("server.ram.usage (Long MB)")
+    H --> M("server.network.latency (Double ms)")
+    H --> N("server.status (Boolean T/F)")
+    H --> O("server.cooling.mode (String)")
+    H --> P("server.engineer.location (Lat/Lon)")
 ```
 
 ## 2. Deploiement Warp 10 Base de Donnees

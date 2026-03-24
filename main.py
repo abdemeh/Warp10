@@ -11,9 +11,9 @@ def generate_server_data():
     base_timestamp = int(time.time() * 1000000)
     
     datacenters = [
-        {"name": "Paris-1", "lat": 48.8566, "lon": 2.3522},
-        {"name": "Frankfurt-1", "lat": 50.1109, "lon": 8.6821},
-        {"name": "Madrid-1", "lat": 40.4168, "lon": -3.7038}
+        {"name": "Paris-1",     "rack": "Rack-FR-01", "server": "Node-FR-A", "lat": 48.8566, "lon": 2.3522},
+        {"name": "Frankfurt-1", "rack": "Rack-DE-01", "server": "Node-DE-A", "lat": 50.1109, "lon": 8.6821},
+        {"name": "Madrid-1",    "rack": "Rack-ES-01", "server": "Node-ES-A", "lat": 40.4168, "lon": -3.7038}
     ]
     
     for dc in datacenters:
@@ -24,7 +24,7 @@ def generate_server_data():
         lat, lon = dc["lat"], dc["lon"]
         cooling_mode = "'NORMAL'"
         
-        labels = f"region=EU,datacenter={dc['name']},rack=Web-Rack-01,server=Node-A"
+        labels = f"region=EU,datacenter={dc['name']},rack={dc['rack']},server={dc['server']}"
         
         for i in range(200):
             ts = base_timestamp - (200 - i) * 60000000
