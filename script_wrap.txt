@@ -15,24 +15,31 @@ $toutes_les_series
   
   $type 'DOUBLE' == $type 'LONG' == ||
   <%
-      // Application de BUCKETIZE : Alignement des donnees par intervalle regulier de 1 minute (60 000 000 microsecondes)
-      // C'est une etape essentielle en Big Data pour regulariser une Time-Series
-      [ $gts bucketizer.last 0 60000000 0 ] BUCKETIZE 0 GET 'gts_bucketized' STORE
-      
-      // Mathematical functions exclusively for numeric server hardware metrics 
-      [ $gts_bucketized mapper.mean MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'mean' STORE
-      [ $gts_bucketized mapper.median MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'median' STORE
-      [ $gts_bucketized 25.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q1' STORE
-      [ $gts_bucketized 75.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q3' STORE
-      [ $gts_bucketized 99.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'p99' STORE
-      
+      // BUCKETIZE sur toute la serie (1 bucket = tous les points -> calcul global par bucketizer)
+      // Chaque stat est calculee avec son propre bucketizer natif de Warp 10
+
+      // Moyenne : bucketizer.mean sur 1 seul bucket global
+      [ $gts bucketizer.mean 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'mean' STORE
+
+      // Mediane : bucketizer.median sur 1 seul bucket global
+      [ $gts bucketizer.median 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'median' STORE
+
+      // 1er Quartile (25e percentile) : bucketizer.percentile 25
+      [ $gts 25.0 bucketizer.percentile 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'q1' STORE
+
+      // 3eme Quartile (75e percentile) : bucketizer.percentile 75
+      [ $gts 75.0 bucketizer.percentile 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'q3' STORE
+
+      // 99e Percentile : bucketizer.percentile 99
+      [ $gts 99.0 bucketizer.percentile 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'p99' STORE
+
       {
           'Serveur Metric' $gts NAME
           'Type de Data'   $type
           'Moyenne'        $mean
-          'Médiane'        $median
+          'Mediane'        $median
           '1er Quartile'   $q1
-          '3ème Quartile'  $q3
+          '3eme Quartile'  $q3
           '99e Percentile' $p99
       }
   %>
