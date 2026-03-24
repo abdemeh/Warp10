@@ -15,12 +15,16 @@ $toutes_les_series
   
   $type 'DOUBLE' == $type 'LONG' == ||
   <%
+      // Application de BUCKETIZE : Alignement des donnees par intervalle regulier de 1 minute (60 000 000 microsecondes)
+      // C'est une etape essentielle en Big Data pour regulariser une Time-Series
+      [ $gts bucketizer.last 0 60000000 0 ] BUCKETIZE 0 GET 'gts_bucketized' STORE
+      
       // Mathematical functions exclusively for numeric server hardware metrics 
-      [ $gts mapper.mean MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'mean' STORE
-      [ $gts mapper.median MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'median' STORE
-      [ $gts 25.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q1' STORE
-      [ $gts 75.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q3' STORE
-      [ $gts 99.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'p99' STORE
+      [ $gts_bucketized mapper.mean MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'mean' STORE
+      [ $gts_bucketized mapper.median MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'median' STORE
+      [ $gts_bucketized 25.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q1' STORE
+      [ $gts_bucketized 75.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'q3' STORE
+      [ $gts_bucketized 99.0 mapper.percentile MAXLONG 0 0 ] MAP 0 GET VALUES -1 GET 'p99' STORE
       
       {
           'Serveur Metric' $gts NAME
