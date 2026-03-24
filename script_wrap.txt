@@ -10,27 +10,16 @@ $toutes_les_series
   DROP
   'gts' STORE
   
-  // Dynamic typing check to naturally ignore calculations for Strings/Booleans
+  // verifier le type de donnee
   $gts VALUES 0 GET TYPEOF 'type' STORE
   
   $type 'DOUBLE' == $type 'LONG' == ||
   <%
-      // BUCKETIZE sur toute la serie (1 bucket = tous les points -> calcul global par bucketizer)
-      // Chaque stat est calculee avec son propre bucketizer natif de Warp 10
-
-      // Moyenne : bucketizer.mean sur 1 seul bucket global
+      // calcul de chaque stat via BUCKETIZE (1 bucket = toute la serie)
       [ $gts bucketizer.mean 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'mean' STORE
-
-      // Mediane : bucketizer.median sur 1 seul bucket global
       [ $gts bucketizer.median 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'median' STORE
-
-      // 1er Quartile (25e percentile) : bucketizer.percentile 25
       [ $gts 25.0 bucketizer.percentile 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'q1' STORE
-
-      // 3eme Quartile (75e percentile) : bucketizer.percentile 75
       [ $gts 75.0 bucketizer.percentile 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'q3' STORE
-
-      // 99e Percentile : bucketizer.percentile 99
       [ $gts 99.0 bucketizer.percentile 0 0 1 ] BUCKETIZE 0 GET VALUES 0 GET 'p99' STORE
 
       {
@@ -44,11 +33,11 @@ $toutes_les_series
       }
   %>
   <%
-      // Safe fallback reporting for Boolean, Strings & Spatial metrics 
+      // pas de calcul pour les types string, boolean et geo
       {
           'Serveur Metric' $gts NAME
           'Type de Data'   $type
-          'Info'           'Statistiques indisponibles (Consulter Onglet DataViz pour lire la String/Loc)'
+          'Info'           'voir DataViz'
       }
   %>
   IFTE
@@ -56,8 +45,5 @@ $toutes_les_series
 LMAP
 'statistiques_serveur' STORE
 
-// Print computed stats array
 $statistiques_serveur
-
-// Output all series enabling interactive Dataviz
 $toutes_les_series
