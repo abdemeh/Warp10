@@ -10,52 +10,51 @@ def generate_server_data():
     metrics = []
     base_timestamp = int(time.time() * 1000000)
     
-    cpu_load = 45.0
-    ram_usage = 8192
-    latency = 12.0
-    is_online = "T"
-    lat, lon = 48.8566, 2.3522 # DataCenter in Paris
-    cooling_mode = "'NORMAL'"
+    datacenters = [
+        {"name": "Paris-1", "lat": 48.8566, "lon": 2.3522},
+        {"name": "Frankfurt-1", "lat": 50.1109, "lon": 8.6821},
+        {"name": "Madrid-1", "lat": 40.4168, "lon": -3.7038}
+    ]
     
-    # Base labels grouping (representing the Cloud Infrastructure hierarchy)
-    labels = "region=EU-West,datacenter=Paris-1,rack=Web-Rack-01,server=Nginx-Node-A"
-    
-    for i in range(200):
-        # 1 point per minute back in time
-        ts = base_timestamp - (200 - i) * 60000000
+    for dc in datacenters:
+        cpu_load = random.uniform(40.0, 60.0)
+        ram_usage = random.randint(4096, 8192)
+        latency = random.uniform(10.0, 20.0)
+        is_online = "T"
+        lat, lon = dc["lat"], dc["lon"]
+        cooling_mode = "'NORMAL'"
         
-        # 1. CPU Load (Double)
-        cpu_load += random.uniform(-5.0, 5.0)
-        cpu_load = max(0.0, min(100.0, cpu_load))
-        metrics.append(f"{ts}// server.cpu.load{{{labels},metric=CPU}} {cpu_load:.2f}")
+        labels = f"region=EU,datacenter={dc['name']},rack=Web-Rack-01,server=Node-A"
         
-        # 2. RAM Usage in MB (Long / Integer)
-        ram_usage += int(random.uniform(-100, 100))
-        ram_usage = max(1024, min(16384, ram_usage))
-        metrics.append(f"{ts}// server.ram.usage{{{labels},metric=RAM}} {ram_usage}")
-        
-        # 3. Network Latency in ms (Double)
-        latency += random.uniform(-1.0, 1.0)
-        metrics.append(f"{ts}// server.network.latency{{{labels},metric=Latency}} {latency:.2f}")
-        
-        # 4. Server Status (Boolean T/F) - 3% chance to crash
-        if random.random() < 0.03:
-            is_online = "F" if is_online == "T" else "T"
-        metrics.append(f"{ts}// server.status{{{labels},metric=Status}} {is_online}")
-        
-        # 5. Cooling Mode (String/Text)
-        if cpu_load > 85.0:
-            cooling_mode = "'TURBO'"
-        elif cpu_load < 20.0:
-            cooling_mode = "'ECO'"
-        else:
-            cooling_mode = "'NORMAL'"
-        metrics.append(f"{ts}// server.cooling.mode{{{labels},metric=Cooling}} {cooling_mode}")
-        
-        # 6. IT Engineer GeoLocation (Spatial: Lat/Lon) tracking movement around the datacenter
-        lat += random.uniform(-0.0001, 0.0001)
-        lon += random.uniform(-0.0001, 0.0001)
-        metrics.append(f"{ts}/{lat:.5f}:{lon:.5f}/ server.engineer.location{{{labels},metric=Geo}} 'Patroling'")
+        for i in range(200):
+            ts = base_timestamp - (200 - i) * 60000000
+            
+            cpu_load += random.uniform(-5.0, 5.0)
+            cpu_load = max(0.0, min(100.0, cpu_load))
+            metrics.append(f"{ts}// server.cpu.load{{{labels},metric=CPU}} {cpu_load:.2f}")
+            
+            ram_usage += int(random.uniform(-100, 100))
+            ram_usage = max(1024, min(16384, ram_usage))
+            metrics.append(f"{ts}// server.ram.usage{{{labels},metric=RAM}} {ram_usage}")
+            
+            latency += random.uniform(-1.0, 1.0)
+            metrics.append(f"{ts}// server.network.latency{{{labels},metric=Latency}} {latency:.2f}")
+            
+            if random.random() < 0.03:
+                is_online = "F" if is_online == "T" else "T"
+            metrics.append(f"{ts}// server.status{{{labels},metric=Status}} {is_online}")
+            
+            if cpu_load > 85.0:
+                cooling_mode = "'TURBO'"
+            elif cpu_load < 20.0:
+                cooling_mode = "'ECO'"
+            else:
+                cooling_mode = "'NORMAL'"
+            metrics.append(f"{ts}// server.cooling.mode{{{labels},metric=Cooling}} {cooling_mode}")
+            
+            lat += random.uniform(-0.0001, 0.0001)
+            lon += random.uniform(-0.0001, 0.0001)
+            metrics.append(f"{ts}/{lat:.5f}:{lon:.5f}/ server.engineer.location{{{labels},metric=Geo}} 'Patroling'")
         
     payload = "\n".join(metrics)
     headers = {"X-Warp10-Token": WRITE_TOKEN}

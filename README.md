@@ -9,11 +9,15 @@ Region > Datacenter > Rack > Serveur
 
 ```mermaid
 graph TD
-    A[Region: EU-West] --> B[Datacenter: Paris-1]
+    A[Region: EU] --> B[Datacenter: Paris-1]
+    A --> C[Datacenter: Frankfurt-1]
+    A --> D[Datacenter: Madrid-1]
     
-    B --> D[Rack: Web-Rack-01]
+    B --> E[Rack: Web-Rack-01]
+    C --> E
+    D --> E
 
-    D --> F[Server: Nginx-Node-A]
+    E --> F[Server: Node-A]
 
     F --> H("server.cpu.load (Numerique Double)")
     F --> I("server.ram.usage (Numerique LongMB)")
@@ -47,3 +51,12 @@ python main.py
 1. Allez sur l'interface web **[WarpStudio](https://studio.senx.io/)**.
 2. Renseignez l'Endpoint pour pointer vers votre base : `http://127.0.0.1:8080/api/v0/exec`.
 3. Copiez tout le contenu de `script_wrap.txt` dans l'editeur et cliquez sur Execute.
+
+### Apercu des resultats
+
+- **Calculs et Statistiques (JSON / Logs)**
+  ![Raw JSON](screenshots/rawjson.png)
+
+- **Tableau de Bord / Graphes (DataViz)**
+  ![DataViz](screenshots/dataviz.png)
+  ![Geo Map](screenshots/map.png)
